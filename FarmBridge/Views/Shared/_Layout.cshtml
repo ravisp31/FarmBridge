@@ -1,0 +1,107 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewBag.Title - FarmBridge</title>
+    <link href="~/Content/FarmStyle.css?v=1" rel="stylesheet" type="text/css" />
+</head>
+<body>
+    <div class="farm-navbar">
+        <a href="@Url.Action("Index", "Crops")" class="brand-title">🌾 FarmBridge</a>
+        <div class="nav-menu" style="display:flex; align-items:center; gap:15px;">
+            <a href="@Url.Action("Index", "Crops")">🛒 Bulk Marketplace</a>
+            <a href="@Url.Action("MyOrders", "Orders")">📦 Order Tracker</a>
+
+            @if (Session["UserRole"] != null && Session["UserRole"].ToString() == "Farmer")
+            {
+                <a href="@Url.Action("Create", "Crops")" class="btn-farmer-cta">+ Post Harvest (Farmer)</a>
+            }
+
+            @if (Session["UserRole"] == null)
+            {
+                <a href="@Url.Action("Register", "Account")" style="color:#2e7d32; font-weight:700; text-decoration:none;">Register</a>
+                <a href="@Url.Action("Login", "Account")" style="background:#f57c00; color:#fff; padding:8px 16px; border-radius:20px; text-decoration:none; font-weight:700;">🔑 Login</a>
+            }
+            else
+            {
+                <span style="background:#e8f5e9; color:#1b5e20; padding:6px 12px; border-radius:15px; font-size:13px; font-weight:700;">
+                    👤 @Session["UserName"] (@Session["UserRole"])
+                </span>
+                <a href="@Url.Action("Logout", "Account")" style="color:#d32f2f; font-weight:700; text-decoration:none;">Logout</a>
+            }
+        </div>
+    </div>
+
+    @RenderBody()
+
+    @* Global Floating Center Modal (Triggers on EVERY button action) *@
+    @if (TempData["SuccessMsg"] != null || TempData["ErrorMsg"] != null)
+    {
+        bool isError = TempData["ErrorMsg"] != null;
+        string borderColor = isError ? "#dc3545" : "#28a745";
+        string title = isError ? "Action Required!" : "Success!";
+        string message = isError ? TempData["ErrorMsg"].ToString() : TempData["SuccessMsg"].ToString();
+
+        <div id="globalModal" class="fb-modal-overlay">
+            <div class="fb-modal-box" style="border-top: 6px solid @borderColor;">
+                <h2>@title</h2>
+                <p>@message</p>
+                <button type="button" class="fb-modal-close-btn" onclick="var m = document.getElementById('globalModal'); if (m) m.style.display='none';">Close</button>
+            </div>
+        </div>
+
+        <style>
+            .fb-modal-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.55);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 9999;
+            }
+
+            .fb-modal-box {
+                background: #ffffff;
+                padding: 30px 40px;
+                border-radius: 10px;
+                text-align: center;
+                max-width: 420px;
+                width: 90%;
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            }
+
+                .fb-modal-box h2 {
+                    margin: 0 0 10px;
+                    font-size: 22px;
+                    font-weight: 700;
+                    color: #222;
+                }
+
+                .fb-modal-box p {
+                    margin: 0 0 22px;
+                    font-size: 15px;
+                    color: #555;
+                }
+
+            .fb-modal-close-btn {
+                background-color: #d93025;
+                color: #ffffff;
+                border: none;
+                padding: 10px 26px;
+                border-radius: 6px;
+                font-size: 15px;
+                font-weight: 600;
+                cursor: pointer;
+            }
+
+                .fb-modal-close-btn:hover {
+                    background-color: #b7251b;
+                }
+        </style>
+    }
+</body>
+</html>

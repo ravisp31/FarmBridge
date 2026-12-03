@@ -1,0 +1,249 @@
+﻿@model IEnumerable<FarmBridge.Models.Crop>
+@{
+    ViewBag.Title = "Bulk Crop Marketplace";
+    string currentCat = Request.QueryString["category"] ?? "";
+    bool isAllProduceClicked = Request.QueryString["viewAll"] == "true";
+    bool showPopup = (ViewBag.HasSearched == true) || isAllProduceClicked;
+}
+
+<div class="hero-section">
+    <h1>Farm-Fresh Produce. <span>Direct Bulk Prices.</span></h1>
+    <p>Connecting local farmers directly with apartments, restaurants, and bulk buyers—zero middlemen.</p>
+</div>
+
+<div class="page-container">
+    <div class="white-card">
+        
+        <div class="category-pills">
+            <a href="@Url.Action("Index", "Crops", new { viewAll = "true" })" class="pill-tab @(currentCat == "" ? "active" : "")">🌾 All Produce</a>
+            <a href="@Url.Action("Index", "Crops", new { category = "Vegetables" })" class="pill-tab @(currentCat == "Vegetables" ? "active" : "")">🍅 Vegetables</a>
+            <a href="@Url.Action("Index", "Crops", new { category = "Fruits" })" class="pill-tab @(currentCat == "Fruits" ? "active" : "")">🥭 Fruits</a>
+            <a href="@Url.Action("Index", "Crops", new { category = "Grains" })" class="pill-tab @(currentCat == "Grains" ? "active" : "")">🌾 Grains & Pulses</a>
+        </div>
+
+        
+        <div class="promo-grid">
+            <div class="promo-card promo-grains">
+                <span class="promo-tag">Direct Farm Sourcing</span>
+                <h3>Wholesale Grains & Pulses</h3>
+                <p>Source bulk Ponni rice, millets, and unpolished dals straight from local farms.</p>
+                <a href="@Url.Action("Index", "Crops", new { category = "Grains" })" class="btn-white-sm">View Grains</a>
+            </div>
+            <div class="promo-card promo-fresh">
+                <span class="promo-tag">Fresh Farm Harvest</span>
+                <h3>Vegetables & Seasonal Fruits</h3>
+                <p>Connect with regional growers harvesting fresh produce this week.</p>
+                <a href="@Url.Action("Index", "Crops", new { category = "Vegetables" })" class="btn-white-sm">Browse Vegetables</a>
+            </div>
+        </div>
+
+       
+        @using (Html.BeginForm("Index", "Crops", FormMethod.Get, new { @class = "filter-bar" }))
+        {
+            <div style="flex:1; min-width:200px;">
+                <label><strong>Category</strong></label>
+                <select name="category" class="form-input" style="margin-bottom:0;">
+                    <option value="">All Categories</option>
+                    <option value="Vegetables" @(currentCat == "Vegetables" ? "selected" : "")>Vegetables</option>
+                    <option value="Fruits" @(currentCat == "Fruits" ? "selected" : "")>Fruits</option>
+                    <option value="Grains" @(currentCat == "Grains" ? "selected" : "")>Grains & Pulses</option>
+                </select>
+            </div>
+
+            <div style="flex:1; min-width:200px;">
+                <label><strong>Village / District</strong></label>
+                <input type="text" name="location" value="@Request.QueryString["location"]" class="form-input" style="margin-bottom:0;" placeholder="e.g., Salem, Madurai, Pollachi" />
+            </div>
+
+            <div>
+                <button type="submit" class="btn-green">🔍 Filter Harvest</button>
+            </div>
+        }
+
+        
+        <div id="availableProduceSection" style="scroll-margin-top: 20px; border-radius: 10px; transition: background-color 0.4s ease;">
+            <h3 style="margin-top:0; color:#1b5e20;">Available Bulk Produce</h3>
+
+            @if (!Model.Any())
+            {
+                <div style="background:#fff3e0; border-left:5px solid #ef6c00; color:#e65100; padding:16px 20px; border-radius:6px; font-weight:600;">
+                    ⚠️ No produce is currently available for this category or location. Try clearing the filters!
+                </div>
+            }
+            else
+            {
+                <div class="crop-grid">
+                    @foreach (var item in Model)
+                    {
+                        <div class="crop-card">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                <span class="badge-category" style="margin-bottom:0;">@item.Category</span>
+                                @if (item.AvailableQuantityKg > 0)
+                                {
+                                    <span style="background:#e8f5e9; color:#2e7d32; font-size:11px; font-weight:700; padding:3px 9px; border-radius:10px;">● Available</span>
+                                }
+                                else
+                                {
+                                    <span style="background:#ffebee; color:#c62828; font-size:11px; font-weight:700; padding:3px 9px; border-radius:10px;">● Not Available</span>
+                                }
+                            </div>
+
+                            <h3 style="margin:5px 0;">@item.CropName</h3>
+                            <p style="margin:4px 0; font-size:13px; color:#546e7a;">👨‍🌾 Farmer: <strong>@item.FarmerName</strong></p>
+                            <p style="margin:4px 0; font-size:13px; color:#546e7a;">📍 Location: @item.Location</p>
+                            <p style="margin:4px 0; font-size:13px; color:#546e7a;">⚖️ Available Stock: <strong>@item.AvailableQuantityKg kg</strong></p>
+                            <div class="price-tag">₹@item.PricePerKg <small>/ per kg</small></div>
+
+                            <div style="display:flex; gap:8px; margin-top:12px;">
+                                @if (Session["UserRole"]?.ToString() == "Farmer")
+                                {
+                                    using (Html.BeginForm("Delete", "Crops", new { id = item.CropId }, FormMethod.Post, new { style = "width:100%;" }))
+                                    {
+                                        <button type="submit" class="btn-gold" style="background:#d32f2f; color:#fff; width:100%; border:none; cursor:pointer;"
+                                                onclick="return confirm('Remove this harvest listing?');">
+                                            🗑️ Delete Listing
+                                        </button>
+                                    }
+                                }
+                                else if (item.AvailableQuantityKg > 0)
+                                {
+                                    <a href="@Url.Action("PlaceOrder", "Orders", new { cropId = item.CropId })" class="btn-gold" style="width:100%; text-align:center;">
+                                        🛒 Order in Bulk
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="btn-gold" style="background:#cfd8dc; color:#546e7a; cursor:not-allowed; width:100%; text-align:center;">Out of Stock</span>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@if (showPopup)
+{
+    bool isAvailable = Model.Any();
+    string topBorderColor = isAvailable ? "#28a745" : "#dc3545";
+    string titleText = isAvailable
+        ? (isAllProduceClicked ? "All Produce Available!" : "Harvest Available!")
+        : "Not Available!";
+    string messageText = isAvailable
+        ? (isAllProduceClicked
+            ? $"{Model.Count()} total product(s) available in the marketplace."
+            : $"{Model.Count()} harvest(s) found matching your filter.")
+        : "No harvest found for the selected category or location.";
+    string viewBtnText = isAllProduceClicked ? "View All Products" : "View Product";
+
+    <div id="availabilityModal" class="fb-modal-overlay">
+        <div class="fb-modal-box" style="border-top: 6px solid @topBorderColor;">
+            <h2>@titleText</h2>
+            <p>@messageText</p>
+            <div class="fb-modal-actions">
+                @if (isAvailable)
+                {
+                    <button type="button" class="fb-modal-view-btn" onclick="viewFoundedProducts()">@viewBtnText</button>
+                }
+                <button type="button" class="fb-modal-close-btn" onclick="closeAvailabilityModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .fb-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .fb-modal-box {
+            background: #ffffff;
+            padding: 30px 40px;
+            border-radius: 10px;
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+            .fb-modal-box h2 {
+                margin: 0 0 10px;
+                font-size: 22px;
+                font-weight: 700;
+                color: #222;
+            }
+
+            .fb-modal-box p {
+                margin: 0 0 22px;
+                font-size: 15px;
+                color: #555;
+            }
+
+        .fb-modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .fb-modal-view-btn {
+            background-color: #2e7d32;
+            color: #ffffff;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            .fb-modal-view-btn:hover {
+                background-color: #1b5e20;
+            }
+
+        .fb-modal-close-btn {
+            background-color: #d93025;
+            color: #ffffff;
+            border: none;
+            padding: 10px 26px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            .fb-modal-close-btn:hover {
+                background-color: #b7251b;
+            }
+    </style>
+
+    <script>
+                function closeAvailabilityModal() {
+                    document.getElementById("availabilityModal").style.display = "none";
+                }
+
+                function viewFoundedProducts() {
+                    closeAvailabilityModal();
+
+                    var target = document.getElementById("availableProduceSection");
+                    if (target) {
+                        target.scrollIntoView({ behavior: "smooth", block: "start" });
+                        target.style.backgroundColor = "#e8f5e9";
+                        target.style.padding = "12px";
+                        setTimeout(function () {
+                            target.style.backgroundColor = "transparent";
+                            target.style.padding = "0";
+                        }, 1500);
+                    }
+                }
+    </script>
+}

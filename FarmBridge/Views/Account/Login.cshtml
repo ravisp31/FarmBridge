@@ -1,0 +1,43 @@
+﻿@{
+    ViewBag.Title = "Login - FarmBridge";
+}
+
+<div class="page-container" style="margin-top:40px;">
+    <div class="white-card" style="max-width:450px; margin:0 auto;">
+        <h2 style="color:#2e7d32; margin-top:0; text-align:center;">🔑 FarmBridge Login</h2>
+        <p style="color:#607d8b; font-size:13px; text-align:center;">
+            Demo Farmer: <strong>farmer / 123</strong> | Demo Buyer: <strong>buyer / 123</strong>
+        </p>
+
+        @using (Html.BeginForm("Login", "Account", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+
+            <label><strong>Select Role</strong></label>
+            <select name="role" class="form-input">
+                <option value="Farmer">👨‍🌾 Farmer (Post & Manage Harvests)</option>
+                <option value="Buyer">🛒 Buyer (Place Bulk Orders)</option>
+            </select>
+
+            <label><strong>Username or Email</strong></label>
+            <input type="text" name="loginId" class="form-input" placeholder="Enter username or email address" required />
+
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label><strong>Password</strong></label>
+                <a href="@Url.Action("ForgotPassword", "Account")" style="font-size:13px; color:#d32f2f; font-weight:600; text-decoration:none;">
+                    Forgot Password?
+                </a>
+            </div>
+            <input type="password" name="password" class="form-input" placeholder="Enter password" required />
+
+            <button type="submit" class="btn-green" style="width:100%;">Login Now</button>
+        }
+
+        <div style="text-align:center; margin-top:18px; padding-top:15px; border-top:1px solid #eceff1; font-size:14px;">
+            Don't have an account?
+            <a href="@Url.Action("Register", "Account")" style="color:#2e7d32; font-weight:700; text-decoration:none;">
+                Register as Farmer or Buyer →
+            </a>
+        </div>
+    </div>
+</div>

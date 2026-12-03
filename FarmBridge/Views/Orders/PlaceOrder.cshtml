@@ -1,0 +1,55 @@
+﻿@model FarmBridge.Models.BulkOrder
+@{
+    ViewBag.Title = "Place Bulk Order";
+    var crop = ViewBag.Crop as FarmBridge.Models.Crop;
+}
+
+<div class="page-container" style="margin-top:30px;">
+    <div class="white-card" style="max-width:550px; margin:0 auto;">
+        <h2 style="color:#2e7d32; margin-top:0;">🛒 Place Direct Bulk Pickup Order</h2>
+
+        <div style="background:#f1f8e9; padding:15px; border-radius:8px; margin-bottom:20px;">
+            <h3 style="margin:0 0 5px 0;">@crop.CropName (@crop.Category)</h3>
+            <p style="margin:3px 0; font-size:14px;">Farmer: <strong>@crop.FarmerName</strong> (@crop.Location)</p>
+            <p style="margin:3px 0; font-size:14px;">Rate: <strong>₹@crop.PricePerKg / kg</strong> | Available: <strong>@crop.AvailableQuantityKg kg</strong></p>
+        </div>
+
+        @using (Html.BeginForm("PlaceOrder", "Orders", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { style = "color:red; font-size:13px; margin-bottom:10px;" })
+            @Html.HiddenFor(m => m.CropId)
+
+            <label><strong>Buyer / Apartment / Restaurant Name</strong></label>
+            @Html.TextBoxFor(m => m.BuyerName, new { @class = "form-input", placeholder = "e.g., GreenValley Apartments", required = "required" })
+
+            <label><strong>Buyer Contact Number</strong></label>
+            @Html.TextBoxFor(m => m.BuyerPhone, new { @class = "form-input", placeholder = "10-digit mobile number", required = "required" })
+
+            <label><strong>Order Quantity (in kg)</strong></label>
+            @Html.TextBoxFor(m => m.OrderQuantityKg, new { @class = "form-input", id = "qtyInput", type = "number", min = "1", max = crop.AvailableQuantityKg, required = "required", oninput = "calcTotal()" })
+            @Html.ValidationMessageFor(m => m.OrderQuantityKg, "", new { style = "color:red; font-size:13px;" })
+
+            <div style="font-size:18px; font-weight:bold; color:#1b5e20; margin:15px 0;">
+                Estimated Total: ₹<span id="totalDisplay">0.00</span>
+            </div>
+
+            <button type="submit" class="btn-green">Confirm Bulk Order</button>
+        }
+    </div>
+</div>
+
+<script>
+    function calcTotal() {
+        var qtyInput = document.getElementById("qtyInput");
+        var totalEl = document.getElementById("totalDisplay");
+        var qty = (qtyInput instanceof HTMLInputElement) ? (parseFloat(qtyInput.value) || 0) : 0;
+        var rate = parseFloat("@crop.PricePerKg") || 0;
+
+        if (totalEl) {
+            totalEl.innerText = (qty * rate).toFixed(2);
+        }
+    }
+
+    window.onload = calcTotal;
+</script>
